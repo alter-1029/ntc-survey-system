@@ -10,7 +10,19 @@
 const fs = require("fs");
 const path = require("path");
 
-const DATA_DIR = path.join(__dirname, "..", "data");
+const DATA_DIR = process.env.DATA_DIR
+  ? path.resolve(process.env.DATA_DIR)
+  : path.join(__dirname, "..", "data");
+const SEED_DIR = path.join(__dirname, "..", "data");
+
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+
+fs.readdirSync(SEED_DIR).forEach((fileName) => {
+  if (!fileName.endsWith(".json") || fs.existsSync(path.join(DATA_DIR, fileName))) return;
+  fs.copyFileSync(path.join(SEED_DIR, fileName), path.join(DATA_DIR, fileName));
+});
 
 function filePath(collection) {
   return path.join(DATA_DIR, `${collection}.json`);

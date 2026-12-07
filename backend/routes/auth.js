@@ -37,11 +37,21 @@ function passwordMatches(user, password) {
 }
 
 function getProductionAdmin() {
-  const stored = readAll("adminCredentials")[0];
-  if (stored) return stored;
-
   const username = String(process.env.ADMIN_USERNAME || "").trim();
   const password = String(process.env.ADMIN_PASSWORD || "");
+  const stored = readAll("adminCredentials")[0];
+  if (username && password) {
+    return {
+      id: stored?.id || 0,
+      username,
+      name: process.env.ADMIN_NAME || stored?.name || "Administrator",
+      role: "admin",
+      password,
+      authVersion: Number(stored?.authVersion) || 0,
+    };
+  }
+  if (stored) return stored;
+
   if (!username || !password) return null;
   return {
     id: 0,
@@ -100,6 +110,12 @@ function removeResetToken(tokenId) {
   writeAll("adminPasswordResets", tokens);
 }
 
+function requestBaseUrl(req) {
+  const configured = String(process.env.PUBLIC_BASE_URL || "").trim().replace(/\/$/, "");
+  if (configured) return /^https?:\/\//i.test(configured) ? configured : `https://${configured}`;
+  return `${req.protocol}://${req.get("host")}`;
+}
+
 async function createAccessCode(user, req) {
   const code = crypto.randomBytes(32).toString("base64url");
   const createdAt = new Date();
@@ -111,7 +127,7 @@ async function createAccessCode(user, req) {
     expiresAt: new Date(createdAt.getTime() + QR_TTL_MS).toISOString(),
     usedAt: null,
   };
-  const baseUrl = (process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
+  const baseUrl = requestBaseUrl(req).replace(/\/$/, "");
   const signInUrl = `${baseUrl}/public/survey.html?code=${encodeURIComponent(code)}`;
   const qrCodeDataUrl = await QRCode.toDataURL(signInUrl, { width: 280, margin: 2 });
   const grants = readAll("surveyAccessCodes");
@@ -240,7 +256,7 @@ router.post("/forgot-password", passwordResetLimiter, async (req, res) => {
   existingResets.push(resetRecord);
   writeAll("adminPasswordResets", existingResets);
 
-  const baseUrl = (process.env.PUBLIC_BASE_URL || `${req.protocol}://${req.get("host")}`).replace(/\/$/, "");
+  const baseUrl = requestBaseUrl(req).replace(/\/$/, "");
   const resetUrl = `${baseUrl}/admin/reset-password.html?token=${encodeURIComponent(token)}`;
   if (mailer) {
     try {

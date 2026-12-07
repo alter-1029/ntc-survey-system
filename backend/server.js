@@ -18,25 +18,56 @@ const divisionRoutes = require("./routes/divisions");
 
 const app = express();
 const PORT = process.env.PORT || 4179;
+const APP_MODE = String(process.env.APP_MODE || "full").toLowerCase();
+const frontendDir = path.join(__dirname, "..", "frontend");
 app.set("trust proxy", 1);
 
 app.use(cors());
 app.use(express.json());
 
-// Serve the frontend as static files so the whole app can run from one server.
-// (You can also run the frontend from its own static host — the API works
-// the same either way, CORS is already enabled.)
-app.use(express.static(path.join(__dirname, "..", "frontend")));
-app.get("/", (req, res) => {
-  res.redirect("/public/index.html");
-});
+function apiBaseUrl() {
+  const value = String(process.env.API_BASE_URL || "").trim().replace(/\/$/, "");
+  if (!value) return "";
+  return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+}
 
-app.use("/api/auth", authRoutes);
-app.use("/api/responses", responseRoutes);
-app.use("/api/questions", questionRoutes);
-app.use("/api/categories", categoryRoutes);
-app.use("/api/analytics", analyticsRoutes);
-app.use("/api/divisions", divisionRoutes);
+if (["public", "admin"].includes(APP_MODE)) {
+  app.use((req, res, next) => {
+    if (APP_MODE === "public" && req.path.startsWith("/admin/")) {
+      return res.status(404).send("Not found");
+    }
+    if (APP_MODE === "admin" && req.path.startsWith("/public/")) {
+      return res.status(404).send("Not found");
+    }
+    if (req.method !== "GET" || !req.path.endsWith(".html") || !apiBaseUrl()) return next();
+    const requestedFile = path.resolve(frontendDir, `.${req.path}`);
+    if (!requestedFile.startsWith(frontendDir + path.sep)) return next();
+
+    const fs = require("fs");
+    if (!fs.existsSync(requestedFile)) return next();
+
+    const html = fs.readFileSync(requestedFile, "utf-8");
+    const injection = `<script>window.NTC_API_BASE_URL=${JSON.stringify(apiBaseUrl())};</script>`;
+    res.type("html").send(html.replace("<head>", `<head>${injection}`));
+  });
+
+  app.use(express.static(frontendDir));
+  app.get("/", (req, res) => {
+    res.redirect(APP_MODE === "admin" ? "/admin/login.html" : "/public/index.html");
+  });
+} else {
+  app.use(express.static(frontendDir));
+  app.get("/", (req, res) => {
+    res.redirect("/public/index.html");
+  });
+
+  app.use("/api/auth", authRoutes);
+  app.use("/api/responses", responseRoutes);
+  app.use("/api/questions", questionRoutes);
+  app.use("/api/categories", categoryRoutes);
+  app.use("/api/analytics", analyticsRoutes);
+  app.use("/api/divisions", divisionRoutes);
+}
 
 app.get("/api/health", (req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });

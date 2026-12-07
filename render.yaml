@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: ntc-survey-system
+    name: ntc-survey-system-api
     runtime: node
     plan: starter
     buildCommand: npm ci --prefix backend
@@ -10,6 +10,8 @@ services:
       mountPath: /var/data
       sizeGB: 1
     envVars:
+      - key: APP_MODE
+        value: api
       - key: NODE_ENV
         value: production
       - key: DATA_DIR
@@ -36,3 +38,38 @@ services:
         sync: false
       - key: SMTP_FROM
         sync: false
+      - key: PUBLIC_BASE_URL
+        fromService:
+          name: ntc-guest-survey
+          type: web
+          property: host
+
+  - type: web
+    name: ntc-guest-survey
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --prefix backend
+    startCommand: npm --prefix backend start
+    envVars:
+      - key: APP_MODE
+        value: public
+      - key: API_BASE_URL
+        fromService:
+          name: ntc-survey-system-api
+          type: web
+          property: host
+
+  - type: web
+    name: ntc-survey-system-admin
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --prefix backend
+    startCommand: npm --prefix backend start
+    envVars:
+      - key: APP_MODE
+        value: admin
+      - key: API_BASE_URL
+        fromService:
+          name: ntc-survey-system-api
+          type: web
+          property: host
