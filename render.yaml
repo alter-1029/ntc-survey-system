@@ -2,20 +2,16 @@ services:
   - type: web
     name: ntc-survey-system-api
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci --prefix backend
     startCommand: npm --prefix backend start
-    disk:
-      name: ntc-survey-data
-      mountPath: /var/data
-      sizeGB: 1
     envVars:
       - key: APP_MODE
         value: api
       - key: NODE_ENV
         value: production
       - key: DATA_DIR
-        value: /var/data
+        value: /tmp/ntc-survey-data
       - key: TOKEN_SECRET
         generateValue: true
       - key: ADMIN_USERNAME
@@ -47,7 +43,7 @@ services:
   - type: web
     name: ntc-guest-survey
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci --prefix backend
     startCommand: npm --prefix backend start
     envVars:
@@ -62,7 +58,7 @@ services:
   - type: web
     name: ntc-survey-system-admin
     runtime: node
-    plan: starter
+    plan: free
     buildCommand: npm ci --prefix backend
     startCommand: npm --prefix backend start
     envVars:
