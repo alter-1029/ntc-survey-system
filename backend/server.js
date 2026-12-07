@@ -27,6 +27,9 @@ app.use(express.json());
 // (You can also run the frontend from its own static host — the API works
 // the same either way, CORS is already enabled.)
 app.use(express.static(path.join(__dirname, "..", "frontend")));
+app.get("/", (req, res) => {
+  res.redirect("/public/index.html");
+});
 
 app.use("/api/auth", authRoutes);
 app.use("/api/responses", responseRoutes);

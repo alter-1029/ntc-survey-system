@@ -48,7 +48,7 @@
 
     const image = document.createElement("img");
     image.src = result.qrCodeDataUrl;
-    image.alt = `One-time sign-in QR code for ${result.user.username}`;
+    image.alt = `One-time sign-in QR code for ${result.user.name}`;
     image.width = 200;
     image.height = 200;
 
@@ -86,7 +86,7 @@
     const download = document.createElement("a");
     download.className = "btn btn-secondary";
     download.href = result.qrCodeDataUrl;
-    download.download = `${result.user.username}-survey-sign-in.png`;
+    download.download = `${result.user.name}-survey-sign-in.png`;
     download.textContent = "Download QR";
 
     const open = document.createElement("a");
@@ -141,8 +141,6 @@
         identity.className = "survey-user-identity";
         const name = document.createElement("strong");
         name.textContent = surveyUser.name;
-        const username = document.createElement("span");
-        username.textContent = surveyUser.username;
         const accountStatus = document.createElement("span");
         accountStatus.className = surveyUser.active ? "survey-qr-state is-active" : "survey-qr-state is-inactive";
         accountStatus.textContent = surveyUser.active
@@ -153,7 +151,7 @@
         qrStatus.textContent = surveyUser.hasActiveQr
           ? `Active QR expires ${new Date(surveyUser.qrExpiresAt).toLocaleString()}`
           : surveyUser.hasQrCodeRecords ? "QR code expired or already used" : "No QR code on record";
-        identity.append(name, username, accountStatus, qrStatus);
+        identity.append(name, accountStatus, qrStatus);
 
         if (surveyUser.qrHistory.length > 0) {
           const history = document.createElement("details");
@@ -210,7 +208,7 @@
         deleteAccountButton.textContent = "Delete account";
         deleteAccountButton.setAttribute("aria-label", `Delete survey account ${surveyUser.name}`);
         deleteAccountButton.addEventListener("click", async () => {
-          const warning = `Delete the survey account for ${surveyUser.name} (${surveyUser.username})? This revokes its QR codes and prevents future sign-in. Submitted responses will be kept.`;
+          const warning = `Delete the survey account for ${surveyUser.name}? This revokes its QR codes and prevents future sign-in. Submitted responses will be kept.`;
           if (!window.confirm(warning)) return;
 
           errorEl.hidden = true;
@@ -309,8 +307,6 @@
         auth: true,
         body: {
           name: values.get("name"),
-          username: values.get("username"),
-          password: values.get("password"),
         },
       });
       form.reset();

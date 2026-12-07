@@ -1,8 +1,8 @@
 const SurveyAuthService = {
-  async login(username, password, code) {
+  async login(code) {
     const data = await NtcApi.apiRequest("/api/auth/survey-login", {
       method: "POST",
-      body: { username, password, code },
+      body: { code },
     });
     NtcApi.setSurveySession(data.token, data.user);
     return data.user;

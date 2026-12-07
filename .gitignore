@@ -139,3 +139,4 @@ dist
 backend/data/adminCredentials.json
 backend/data/adminPasswordResets.json
 backend/data/surveyAccessCodes.json
+backend/data/users.json

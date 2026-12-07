@@ -297,14 +297,13 @@ router.get("/survey-users", requireAuth, (req, res) => {
   const grants = readAll("surveyAccessCodes");
   const users = readAll("users")
     .filter((user) => user.role === "survey")
-    .map(({ id, username, name, active, deactivatedAt }) => {
+    .map(({ id, name, active, deactivatedAt }) => {
       const userGrants = grants.filter((grant) => grant.userId === id);
       const activeGrant = userGrants
         .filter((grant) => !grant.usedAt && !grant.revokedAt && new Date(grant.expiresAt).getTime() > now)
         .sort((a, b) => new Date(a.expiresAt) - new Date(b.expiresAt))[0];
       return {
         id,
-        username,
         name,
         active: active !== false,
         deactivatedAt: deactivatedAt || null,
@@ -352,7 +351,7 @@ router.patch("/survey-users/:id/status", requireAuth, (req, res) => {
     writeAll("surveyAccessCodes", grants);
   }
 
-  res.json({ active, message: `Survey account ${users[userIndex].username} ${active ? "reactivated" : "deactivated"}.` });
+  res.json({ active, message: `Survey account ${users[userIndex].name} ${active ? "reactivated" : "deactivated"}.` });
 });
 
 function revokeSurveyAccessCodes(userIds) {
@@ -427,36 +426,26 @@ router.delete("/survey-users/:id", requireAuth, (req, res) => {
   const deletedQrCount = revokeSurveyAccessCodes([userId]);
   res.json({
     deletedQrCount,
-    message: `Survey account ${surveyUser.username} deleted. Its QR codes were revoked; submitted responses were kept.`,
+    message: `Survey account ${surveyUser.name} deleted. Its QR codes were revoked; submitted responses were kept.`,
   });
 });
 
 router.post("/survey-users", requireAuth, async (req, res) => {
   const name = String(req.body.name || "").trim();
-  const username = String(req.body.username || "").trim();
-  const password = String(req.body.password || "");
 
-  if (name.length < 2 || username.length < 3 || password.length < 10) {
-    return res.status(400).json({ error: "Enter a name, a username (3+ characters), and a password (10+ characters)." });
+  if (name.length < 2) {
+    return res.status(400).json({ error: "Enter a name (2+ characters)." });
   }
 
-  const users = readAll("users");
-  if (users.some((user) => user.username.toLowerCase() === username.toLowerCase())) {
-    return res.status(409).json({ error: "That username is already in use." });
-  }
-
-  const credentials = hashPassword(password);
   const user = insert("users", {
-    username,
     name,
     role: "survey",
-    ...credentials,
   });
 
   try {
     const accessCode = await createAccessCode(user, req);
     res.status(201).json({
-      user: { id: user.id, username: user.username, name: user.name },
+      user: { id: user.id, name: user.name },
       ...accessCode,
     });
   } catch {
@@ -475,7 +464,7 @@ router.post("/survey-users/:id/access-code", requireAuth, async (req, res) => {
 
   try {
     res.status(201).json({
-      user: { id: user.id, username: user.username, name: user.name },
+      user: { id: user.id, name: user.name },
       ...(await createAccessCode(user, req)),
     });
   } catch {
@@ -484,30 +473,30 @@ router.post("/survey-users/:id/access-code", requireAuth, async (req, res) => {
 });
 
 router.post("/survey-login", (req, res) => {
-  const { username, password, code } = req.body;
-  if (!username || !password || !code) {
-    return res.status(400).json({ error: "Username, password, and QR code are required." });
-  }
-
-  const user = readAll("users").find(
-    (entry) => entry.role === "survey" && entry.username.toLowerCase() === String(username).toLowerCase()
-  );
-  if (!user || user.active === false || !passwordMatches(user, String(password))) {
-    return res.status(401).json({ error: "Invalid username or password." });
+  const code = String(req.body.code || "").trim();
+  if (!code) {
+    return res.status(400).json({ error: "A one-time QR code is required." });
   }
 
   const grants = readAll("surveyAccessCodes");
-  const grant = grants.find((entry) => entry.tokenHash === hash(String(code)) && entry.userId === user.id);
+  const grant = grants.find((entry) => entry.tokenHash === hash(code));
   if (!grant || grant.usedAt || grant.revokedAt || new Date(grant.expiresAt).getTime() <= Date.now()) {
     return res.status(401).json({ error: "This QR code is invalid, expired, or already used." });
   }
 
+  const user = readAll("users").find(
+    (entry) => entry.role === "survey" && entry.id === grant.userId
+  );
+  if (!user || user.active === false) {
+    return res.status(401).json({ error: "This survey account is not active." });
+  }
+
   grant.usedAt = new Date().toISOString();
   writeAll("surveyAccessCodes", grants);
-  const token = sign({ id: user.id, username: user.username, role: "survey" });
+  const token = sign({ id: user.id, name: user.name, role: "survey" });
   res.json({
     token,
-    user: { id: user.id, username: user.username, name: user.name, role: user.role },
+    user: { id: user.id, name: user.name, role: user.role },
   });
 });
 

@@ -367,11 +367,7 @@
 
     const values = new FormData(loginForm);
     try {
-      await SurveyAuthService.login(
-        values.get("username"),
-        values.get("password"),
-        values.get("code")
-      );
+      await SurveyAuthService.login(values.get("code"));
       await loadDivisionStep();
     } catch (err) {
       showLoginError(err.message || "Could not sign in. Check your credentials and QR code.");
@@ -388,9 +384,9 @@
       loginCodeInput.value = code;
       loginCodeInput.required = false;
       loginCodeField.hidden = true;
-      loginCodeStatus.textContent = "One-time QR code recognized. Enter your survey account credentials to continue.";
+      loginCodeStatus.textContent = "One-time QR code recognized. Continue to the survey.";
       loginCodeStatus.hidden = false;
-      document.getElementById("survey-login-username").focus();
+      loginButton.focus();
       window.history.replaceState({}, "", window.location.pathname);
     }
 

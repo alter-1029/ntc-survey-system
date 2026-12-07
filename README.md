@@ -20,7 +20,7 @@ npm install
 npm start
 ```
 
-Open `http://localhost:4000` to access the public site. The demo admin account is `admin` / `ntc-admin`; change it before exposing a local instance publicly.
+Open `http://localhost:4179` to access the public site. The admin sign-in page is at `http://localhost:4179/admin/login.html`. The demo admin account is `admin` / `ntc-admin`; change it before exposing a local instance publicly.
 
 ## Deploy to Render
 
@@ -32,4 +32,3 @@ Open `http://localhost:4000` to access the public site. The demo admin account i
 For Gmail, enable 2-Step Verification and create an App Password. Set `SMTP_HOST=smtp.gmail.com`, `SMTP_PORT=587`, `SMTP_SECURE=false`, and use the Gmail address for `ADMIN_EMAIL`, `SMTP_USER`, and `SMTP_FROM`; put the App Password in `SMTP_PASS`. Do not use your regular Gmail password. In local development without SMTP, the recovery page displays a local-only preview link. SMS recovery is not configured and requires a separate SMS provider.
 
 Generated QR links use the deployed request host and expire after 15 minutes. Reissuing a code invalidates any earlier unused code for that account. The JSON-file store is intended for a small, single-instance deployment; use a database before scaling to multiple instances or high traffic.
-
