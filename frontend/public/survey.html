@@ -29,12 +29,12 @@
     <section id="survey-login" class="card survey-login" aria-labelledby="survey-login-title" hidden>
       <p class="survey-login__eyebrow">SECURE SURVEY ACCESS</p>
       <h1 id="survey-login-title">Sign in to continue</h1>
-      <p class="survey-login__intro">Enter or scan your one-time sign-in QR code to continue.</p>
+      <p class="survey-login__intro">Scan your one-time sign-in QR code to continue.</p>
       <div id="survey-login-error" class="form-error" role="alert" hidden></div>
       <form id="survey-signin-form">
-        <div id="survey-qr-field" class="field">
+        <div id="survey-qr-field" class="field" hidden>
           <label for="survey-login-code">One-time QR code</label>
-          <input id="survey-login-code" name="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" required />
+          <input id="survey-login-code" name="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
         </div>
         <p id="survey-qr-status" class="survey-qr-status" role="status" hidden></p>
         <button type="submit" id="survey-signin-button" class="btn btn-primary btn-block">Verify and continue</button>

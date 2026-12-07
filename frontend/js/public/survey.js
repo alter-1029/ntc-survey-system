@@ -377,17 +377,32 @@
     }
   }
 
+  async function loginWithQrCode(code) {
+    loginCodeInput.value = code;
+    loginCodeInput.required = false;
+    loginCodeField.hidden = true;
+    loginCodeStatus.textContent = "QR code recognized. Signing you in...";
+    loginCodeStatus.hidden = false;
+    loginButton.disabled = true;
+    loginButton.textContent = "Signing in...";
+
+    try {
+      await SurveyAuthService.login(code);
+      await loadDivisionStep();
+    } catch (err) {
+      showLoginError(err.message || "This QR code is invalid, expired, or already used.");
+    } finally {
+      loginButton.disabled = false;
+      loginButton.textContent = "Verify and continue";
+    }
+  }
+
   function init() {
     const params = new URLSearchParams(window.location.search);
     const code = params.get("code");
     if (code) {
-      loginCodeInput.value = code;
-      loginCodeInput.required = false;
-      loginCodeField.hidden = true;
-      loginCodeStatus.textContent = "One-time QR code recognized. Continue to the survey.";
-      loginCodeStatus.hidden = false;
-      loginButton.focus();
       window.history.replaceState({}, "", window.location.pathname);
+      loginWithQrCode(code);
     }
 
     loginForm.addEventListener("submit", handleLogin);
@@ -408,7 +423,7 @@
     });
     if (SurveyAuthService.isLoggedIn()) {
       loadDivisionStep();
-    } else {
+    } else if (!code) {
       loadingEl.hidden = true;
       loginEl.hidden = false;
     }
