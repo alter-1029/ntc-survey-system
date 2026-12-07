@@ -47,6 +47,10 @@ services:
     buildCommand: npm ci --prefix backend
     startCommand: npm --prefix backend start
     envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TOKEN_SECRET
+        generateValue: true
       - key: APP_MODE
         value: public
       - key: API_BASE_URL
@@ -62,6 +66,10 @@ services:
     buildCommand: npm ci --prefix backend
     startCommand: npm --prefix backend start
     envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TOKEN_SECRET
+        generateValue: true
       - key: APP_MODE
         value: admin
       - key: API_BASE_URL
