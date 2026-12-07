@@ -28,7 +28,9 @@ app.use(express.json());
 function apiBaseUrl() {
   const value = String(process.env.API_BASE_URL || "").trim().replace(/\/$/, "");
   if (!value) return "";
-  return /^https?:\/\//i.test(value) ? value : `https://${value}`;
+  if (/^https?:\/\//i.test(value)) return value;
+  const hostname = value.includes(".") ? value : `${value}.onrender.com`;
+  return `https://${hostname}`;
 }
 
 if (["public", "admin"].includes(APP_MODE)) {

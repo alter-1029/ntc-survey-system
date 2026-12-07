@@ -112,7 +112,11 @@ function removeResetToken(tokenId) {
 
 function requestBaseUrl(req) {
   const configured = String(process.env.PUBLIC_BASE_URL || "").trim().replace(/\/$/, "");
-  if (configured) return /^https?:\/\//i.test(configured) ? configured : `https://${configured}`;
+  if (configured) {
+    if (/^https?:\/\//i.test(configured)) return configured;
+    const hostname = configured.includes(".") ? configured : `${configured}.onrender.com`;
+    return `https://${hostname}`;
+  }
   return `${req.protocol}://${req.get("host")}`;
 }
 
