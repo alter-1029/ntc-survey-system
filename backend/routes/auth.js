@@ -110,8 +110,9 @@ function removeResetToken(tokenId) {
   writeAll("adminPasswordResets", tokens);
 }
 
-function requestBaseUrl(req) {
-  const configured = String(process.env.PUBLIC_BASE_URL || "").trim().replace(/\/$/, "");
+function requestBaseUrl(req, target = "public") {
+  const envName = target === "admin" ? "ADMIN_BASE_URL" : "PUBLIC_BASE_URL";
+  const configured = String(process.env[envName] || process.env.PUBLIC_BASE_URL || "").trim().replace(/\/$/, "");
   if (configured) {
     if (/^https?:\/\//i.test(configured)) return configured;
     const hostname = configured.includes(".") ? configured : `${configured}.onrender.com`;
@@ -257,7 +258,7 @@ router.post("/forgot-password", passwordResetLimiter, async (req, res) => {
   existingResets.push(resetRecord);
   writeAll("adminPasswordResets", existingResets);
 
-  const baseUrl = requestBaseUrl(req).replace(/\/$/, "");
+  const baseUrl = requestBaseUrl(req, "admin").replace(/\/$/, "");
   const resetUrl = `${baseUrl}/admin/reset-password.html?token=${encodeURIComponent(token)}`;
   if (mailer) {
     try {

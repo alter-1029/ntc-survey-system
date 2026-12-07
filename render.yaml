@@ -39,6 +39,11 @@ services:
           name: ntc-guest-survey
           type: web
           property: host
+      - key: ADMIN_BASE_URL
+        fromService:
+          name: ntc-survey-system-admin
+          type: web
+          property: host
 
   - type: web
     name: ntc-guest-survey
