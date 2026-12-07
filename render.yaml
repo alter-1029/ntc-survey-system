@@ -15,13 +15,13 @@ services:
       - key: TOKEN_SECRET
         generateValue: true
       - key: ADMIN_USERNAME
-        sync: false
+        value: admin
       - key: ADMIN_PASSWORD
-        sync: false
+        value: ntc-admin
       - key: ADMIN_NAME
         value: NTC Administrator
       - key: ADMIN_EMAIL
-        sync: false
+        value: TEST@gmail.com
       - key: SMTP_HOST
         sync: false
       - key: SMTP_PORT

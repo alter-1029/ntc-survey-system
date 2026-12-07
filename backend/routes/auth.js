@@ -230,9 +230,6 @@ router.post("/forgot-password", passwordResetLimiter, async (req, res) => {
   const isProduction = process.env.NODE_ENV === "production";
   const adminEmail = String(process.env.ADMIN_EMAIL || "").trim().toLowerCase();
   const mailer = createMailer();
-  if (isProduction && (!adminEmail || !mailer)) {
-    return res.status(503).json({ error: "Email password recovery is not configured. Contact the system administrator." });
-  }
 
   const admin = isProduction
     ? getProductionAdmin()
@@ -277,10 +274,6 @@ router.post("/forgot-password", passwordResetLimiter, async (req, res) => {
     }
   }
 
-  if (isProduction) {
-    removeResetToken(resetRecord.id);
-    return res.status(503).json({ error: "Email password recovery is not configured. Contact the system administrator." });
-  }
   res.status(202).json({ message, previewUrl: resetUrl });
 });
 
